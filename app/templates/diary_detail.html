@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}{{ diary.title }} - 일기장{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto bg-white p-10 rounded-3xl shadow-lg border border-gray-100">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 pb-6 border-b border-gray-100">
+        <div class="mb-4 md:mb-0">
+            <div class="flex items-center space-x-3 mb-2">
+                <span class="text-sm font-bold text-blue-600 bg-blue-50 px-4 py-1 rounded-full">
+                    {{ diary.date.strftime('%Y년 %m월 %d일') }}
+                </span>
+                <div class="flex space-x-2">
+                    {% if diary.weather != '-' %}<span class="text-2xl" title="날씨">{{ diary.weather }}</span>{% endif %}
+                    {% if diary.mood != '-' %}<span class="text-2xl" title="기분">{{ diary.mood }}</span>{% endif %}
+                </div>
+            </div>
+            <h2 class="text-4xl font-extrabold text-gray-900 leading-tight">{{ diary.title }}</h2>
+        </div>
+        <div class="flex space-x-3">
+            <a href="{{ url_for('main.edit_diary', id=diary.id) }}" 
+               class="px-5 py-2 bg-blue-50 text-blue-600 font-bold rounded-xl hover:bg-blue-100 transition">
+                <i class="fas fa-edit mr-1"></i> 수정
+            </a>
+            <form action="{{ url_for('main.delete_diary', id=diary.id) }}" method="POST" 
+                  onsubmit="return confirm('정말로 이 일기를 삭제하시겠습니까?');">
+                <button type="submit" 
+                        class="px-5 py-2 bg-red-50 text-red-600 font-bold rounded-xl hover:bg-red-100 transition">
+                    <i class="fas fa-trash-alt mr-1"></i> 삭제
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="prose prose-blue max-w-none text-gray-800 leading-relaxed text-lg whitespace-pre-wrap">
+        {{ diary.content }}
+    </div>
+
+    <div class="mt-12 pt-8 border-t border-gray-50 flex justify-between items-center text-gray-400 text-sm">
+        <div class="flex items-center">
+            <i class="far fa-clock mr-2"></i>
+            작성: {{ diary.created_at.strftime('%Y-%m-%d %H:%M') }}
+            {% if diary.updated_at != diary.created_at %}
+                <span class="mx-2">|</span>
+                수정: {{ diary.updated_at.strftime('%Y-%m-%d %H:%M') }}
+            {% endif %}
+        </div>
+        <a href="{{ url_for('main.index') }}" class="text-blue-600 font-bold hover:underline">
+            <i class="fas fa-arrow-left mr-1"></i> 목록으로 돌아가기
+        </a>
+    </div>
+</div>
+{% endblock %}
